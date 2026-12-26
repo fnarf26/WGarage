@@ -126,32 +126,28 @@
     color: #000000 !important;
     margin: 0 !important;
     padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
 
-  /* Sembunyikan seluruh elemen UI non-struk saat cetak */
-  .no-print,
-  header,
-  aside,
-  nav {
+  /* Sembunyikan seluruh elemen selain portal struk agar tidak memotong layout cetak */
+  body > *:not(.print-receipt-portal) {
     display: none !important;
   }
 
-  body * {
-    visibility: hidden;
-  }
-
-  .printable-receipt,
-  .printable-receipt * {
-    visibility: visible !important;
+  .print-receipt-portal {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .printable-receipt {
-    position: fixed !important;
-    left: 0 !important;
-    top: 0 !important;
-    margin: 0 !important;
+    position: static !important;
+    margin: 0 auto !important;
     padding: 3mm 2.5mm !important;
     box-shadow: none !important;
     border: none !important;

@@ -19,6 +19,23 @@
 
 **WGarage** adalah aplikasi web full-stack untuk operasional toko perlengkapan motor, onderdil, dan bengkel. Dirancang agar cepat digunakan di kasir (*Point of Sale*), akurat dalam melacak stok tiap varian produk, serta responsif diakses baik melalui komputer kasir maupun smartphone (1 jaringan lokal / LAN).
 
+## Tampilan Aplikasi
+
+| Halaman Login | Dashboard Admin |
+| :---: | :---: |
+| <img src="./public/screenshots/login.png" alt="Halaman Login WGarage" width="100%" /> | <img src="./public/screenshots/dashboard.jpg" alt="Dashboard Admin WGarage" width="100%" /> |
+| *Autentikasi internal Admin &amp; Kasir dengan tema bengkel modern* | *KPI real-time, grafik pendapatan interaktif, stok menipis &amp; transaksi terbaru* |
+
+| Halaman Kasir (POS) &amp; Checkout | Manajemen Stok &amp; Riwayat |
+| :---: | :---: |
+| <img src="./public/screenshots/pos-checkout.png" alt="Halaman Kasir POS WGarage" width="100%" /> | <img src="./public/screenshots/stock-management.png" alt="Manajemen Stok WGarage" width="100%" /> |
+| *Pencarian cepat, filter kategori ikon, keranjang &amp; checkout multi-metode* | *Pemantauan stok menipis, restock cepat, penyesuaian opname &amp; pagination* |
+
+<div align="center">
+  <p><strong>Pratinjau &amp; Cetak Struk Thermal (58 mm &amp; 80 mm)</strong></p>
+  <img src="./public/screenshots/receipt-thermal.png" alt="Struk Thermal WGarage" width="380" />
+</div>
+
 ## Fitur Utama
 
 ### 1. Autentikasi & Hak Akses (`ADMIN` & `CASHIER`)

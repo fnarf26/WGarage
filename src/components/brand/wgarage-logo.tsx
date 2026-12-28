@@ -145,14 +145,14 @@ export function WGarageLogo({
   }
 
   return (
-    <div className={cn("inline-flex items-center gap-2.5 select-none", className)}>
+    <div className={cn("inline-flex max-w-full items-center gap-2.5 select-none", className)}>
       <WGarageIcon theme={theme} className={iconSizes[size]} />
-      <div className="flex flex-col leading-none">
-        <WGarageWordmark theme={theme} className={wordmarkHeights[size]} />
+      <div className="flex min-w-0 flex-col leading-none">
+        <WGarageWordmark theme={theme} className={cn("max-w-full", wordmarkHeights[size])} />
         {subtitle && (
           <span
             className={cn(
-              "mt-1 font-semibold uppercase tracking-[0.15em]",
+              "mt-1 truncate font-semibold uppercase tracking-[0.1em] sm:tracking-[0.15em]",
               subtitleSizes[size],
               theme === "dark" ? "text-slate-400" : "text-slate-500"
             )}

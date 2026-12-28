@@ -65,7 +65,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
+    <div className="min-h-[100dvh] overflow-x-hidden bg-slate-50 flex flex-col lg:flex-row">
       {/* Panel Brand Kiri (Desktop) dengan Animasi Mekanikal Halus & Interaktif */}
       <div
         onMouseMove={handleHeroMouseMove}
@@ -161,20 +161,24 @@ export default function LoginPage() {
       </div>
 
       {/* Panel Form Login Kanan */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 relative overflow-hidden">
-        {/* Aksen gear super samar di sudut kanan atas panel form */}
+      <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-10 relative overflow-hidden">
+        {/* Aksen gear super samar di sudut kanan atas panel form (desktop/tablet) */}
         <Cog
-          className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 text-slate-200/60 animate-wg-spin-slow"
+          className="pointer-events-none hidden sm:block absolute -right-12 -top-12 h-40 w-40 text-slate-200/60 animate-wg-spin-slow will-change-transform"
           strokeWidth={1}
         />
 
-        <div className="relative z-10 w-full max-w-[410px] space-y-6">
+        <div className="relative z-10 w-full max-w-[410px] space-y-5 sm:space-y-6">
           {/* Logo & Judul Aplikasi tampil jelas di atas form login */}
           <div className="flex flex-col items-center text-center space-y-2">
-            <WGarageLogo size="lg" subtitle="Toko Onderdil & Perlengkapan Motor" />
+            <WGarageLogo
+              size="lg"
+              subtitle="Toko Onderdil & Perlengkapan Motor"
+              className="scale-95 sm:scale-100"
+            />
           </div>
 
-          <Card className="border-slate-200/90 shadow-sm bg-white/95 backdrop-blur-xs">
+          <Card className="border-slate-200/90 shadow-sm bg-white">
             <CardHeader className="space-y-1.5 pb-4 text-center">
               <CardTitle className="text-xl font-bold text-slate-900">
                 Masuk ke Akun Anda

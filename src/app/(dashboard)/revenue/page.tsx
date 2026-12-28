@@ -1,6 +1,7 @@
 import React from "react";
 import { requirePageAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/prisma";
+import type { RevenuePoint } from "@/components/dashboard/revenue-chart-card";
 import { RevenueHistoryClient } from "@/components/revenue/revenue-history-client";
 
 export const dynamic = "force-dynamic";
@@ -67,5 +68,54 @@ export default async function RevenueHistoryPage() {
     };
   });
 
-  return <RevenueHistoryClient initialRecords={dailyRecords} />;
+  // Siapkan data awal grafik 7 hari terakhir dari agregasi yang sudah diambil
+  const todayDateStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const weekStart = new Date(`${todayDateStr}T00:00:00+07:00`);
+  weekStart.setUTCDate(weekStart.getUTCDate() - 6);
+
+  const trxMap = new Map(
+    trxRows.map((r) => [
+      r.dateKey,
+      { revenue: Number(r.totalRevenue), count: Number(r.transactionCount) },
+    ])
+  );
+
+  const initialChartPoints: RevenuePoint[] = [];
+  const cursor = new Date(weekStart);
+  for (let i = 0; i < 7; i++) {
+    const dateKey = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(cursor);
+    const val = trxMap.get(dateKey) ?? { revenue: 0, count: 0 };
+    initialChartPoints.push({
+      label: new Intl.DateTimeFormat("id-ID", {
+        day: "2-digit",
+        month: "short",
+        timeZone: "Asia/Jakarta",
+      }).format(new Date(`${dateKey}T12:00:00+07:00`)),
+      revenue: val.revenue,
+      count: val.count,
+    });
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  const initialWeekRevenue = initialChartPoints.reduce((s, p) => s + p.revenue, 0);
+  const initialWeekCount = initialChartPoints.reduce((s, p) => s + p.count, 0);
+
+  return (
+    <RevenueHistoryClient
+      initialRecords={dailyRecords}
+      initialChartPoints={initialChartPoints}
+      initialWeekRevenue={initialWeekRevenue}
+      initialWeekCount={initialWeekCount}
+      todayDateStr={todayDateStr}
+    />
+  );
 }

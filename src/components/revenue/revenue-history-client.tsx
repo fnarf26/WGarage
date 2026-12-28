@@ -16,6 +16,7 @@ import { DataPagination, PageSizeSelector } from "@/components/ui/data-paginatio
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/page-header";
+import { RevenueChartCard, type RevenuePoint } from "@/components/dashboard/revenue-chart-card";
 import {
   Table,
   TableBody,
@@ -35,11 +36,21 @@ export interface DailyRevenueRecord {
   estimatedProfit: number;
 }
 
+interface RevenueHistoryClientProps {
+  initialRecords: DailyRevenueRecord[];
+  initialChartPoints: RevenuePoint[];
+  initialWeekRevenue: number;
+  initialWeekCount: number;
+  todayDateStr: string;
+}
+
 export function RevenueHistoryClient({
   initialRecords,
-}: {
-  initialRecords: DailyRevenueRecord[];
-}) {
+  initialChartPoints,
+  initialWeekRevenue,
+  initialWeekCount,
+  todayDateStr,
+}: RevenueHistoryClientProps) {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [pageSize, setPageSize] = useState<number>(10);
@@ -92,92 +103,109 @@ export function RevenueHistoryClient({
         }
       />
 
-      {/* Ringkasan KPI (Kompak kesamping 2x2 di mobile) */}
+      {/* Ringkasan KPI (Kompak kesamping 2x2 di mobile + outline gradasi elegan) */}
       <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
-        <Card className="group min-w-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-orange-200/80">
-          <CardContent className="p-3 sm:p-5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="truncate text-[11px] sm:text-xs font-medium text-slate-500">
-                  Total Pendapatan
-                </p>
-                <p className="mt-1 sm:mt-2 truncate text-base sm:text-xl font-bold text-slate-900 group-hover:text-orange-600 transition-colors">
-                  {formatRupiah(summary.totalRevenue)}
-                </p>
+        <div className="group min-w-0 rounded-xl bg-gradient-to-br from-orange-300/80 via-amber-200/70 to-slate-200/80 p-[1px] shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:from-orange-500 hover:via-amber-400 hover:to-orange-300 hover:shadow-[0_10px_24px_-8px_rgba(234,88,12,0.18)]">
+          <Card className="h-full rounded-[11px] border-0 bg-white/95 shadow-none">
+            <CardContent className="p-3 sm:p-5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-[11px] sm:text-xs font-medium text-slate-500">
+                    Total Pendapatan
+                  </p>
+                  <p className="mt-1 sm:mt-2 truncate text-base sm:text-xl font-bold text-slate-900 group-hover:text-orange-600 transition-colors">
+                    {formatRupiah(summary.totalRevenue)}
+                  </p>
+                </div>
+                <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+                  <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </div>
               </div>
-              <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
-                <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              </div>
-            </div>
-            <p className="mt-1 sm:mt-2 truncate text-[10px] sm:text-xs text-slate-500">
-              Dari {filtered.length} hari tercatat
-            </p>
-          </CardContent>
-        </Card>
+              <p className="mt-1 sm:mt-2 truncate text-[10px] sm:text-xs text-slate-500">
+                Dari {filtered.length} hari tercatat
+              </p>
+            </CardContent>
+          </Card>
+        </div>
 
-        <Card className="group min-w-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-200/80">
-          <CardContent className="p-3 sm:p-5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="truncate text-[11px] sm:text-xs font-medium text-slate-500">
-                  Estimasi Laba
-                </p>
-                <p className="mt-1 sm:mt-2 truncate text-base sm:text-xl font-bold text-emerald-700">
-                  {formatRupiah(summary.estimatedProfit)}
-                </p>
+        <div className="group min-w-0 rounded-xl bg-gradient-to-br from-emerald-300/75 via-slate-200/80 to-teal-200/70 p-[1px] shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:from-emerald-400 hover:via-teal-300 hover:to-emerald-300 hover:shadow-[0_10px_24px_-8px_rgba(16,185,129,0.16)]">
+          <Card className="h-full rounded-[11px] border-0 bg-white/95 shadow-none">
+            <CardContent className="p-3 sm:p-5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-[11px] sm:text-xs font-medium text-slate-500">
+                    Estimasi Laba
+                  </p>
+                  <p className="mt-1 sm:mt-2 truncate text-base sm:text-xl font-bold text-emerald-700">
+                    {formatRupiah(summary.estimatedProfit)}
+                  </p>
+                </div>
+                <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                  <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </div>
               </div>
-              <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-                <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              </div>
-            </div>
-            <p className="mt-1 sm:mt-2 truncate text-[10px] sm:text-xs text-slate-500">
-              Selisih jual &amp; modal
-            </p>
-          </CardContent>
-        </Card>
+              <p className="mt-1 sm:mt-2 truncate text-[10px] sm:text-xs text-slate-500">
+                Selisih jual &amp; modal
+              </p>
+            </CardContent>
+          </Card>
+        </div>
 
-        <Card className="group min-w-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300">
-          <CardContent className="p-3 sm:p-5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="truncate text-[11px] sm:text-xs font-medium text-slate-500">
-                  Rata-rata / Hari
-                </p>
-                <p className="mt-1 sm:mt-2 truncate text-base sm:text-xl font-bold text-slate-900">
-                  {formatRupiah(Math.round(avgPerDay))}
-                </p>
+        <div className="group min-w-0 rounded-xl bg-gradient-to-br from-slate-300/80 via-orange-200/60 to-slate-200/80 p-[1px] shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:from-orange-400 hover:via-amber-300 hover:to-slate-300 hover:shadow-[0_10px_24px_-8px_rgba(234,88,12,0.14)]">
+          <Card className="h-full rounded-[11px] border-0 bg-white/95 shadow-none">
+            <CardContent className="p-3 sm:p-5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-[11px] sm:text-xs font-medium text-slate-500">
+                    Rata-rata / Hari
+                  </p>
+                  <p className="mt-1 sm:mt-2 truncate text-base sm:text-xl font-bold text-slate-900">
+                    {formatRupiah(Math.round(avgPerDay))}
+                  </p>
+                </div>
+                <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                  <Banknote className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </div>
               </div>
-              <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-                <Banknote className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              </div>
-            </div>
-            <p className="mt-1 sm:mt-2 truncate text-[10px] sm:text-xs text-slate-500">
-              Hari bertransaksi
-            </p>
-          </CardContent>
-        </Card>
+              <p className="mt-1 sm:mt-2 truncate text-[10px] sm:text-xs text-slate-500">
+                Hari bertransaksi
+              </p>
+            </CardContent>
+          </Card>
+        </div>
 
-        <Card className="group min-w-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300">
-          <CardContent className="p-3 sm:p-5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="truncate text-[11px] sm:text-xs font-medium text-slate-500">
-                  Total Transaksi
-                </p>
-                <p className="mt-1 sm:mt-2 truncate text-base sm:text-xl font-bold text-slate-900">
-                  {formatNumber(summary.transactionCount)}
-                </p>
+        <div className="group min-w-0 rounded-xl bg-gradient-to-br from-slate-300/80 via-orange-200/60 to-slate-200/80 p-[1px] shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:from-orange-400 hover:via-amber-300 hover:to-slate-300 hover:shadow-[0_10px_24px_-8px_rgba(234,88,12,0.14)]">
+          <Card className="h-full rounded-[11px] border-0 bg-white/95 shadow-none">
+            <CardContent className="p-3 sm:p-5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-[11px] sm:text-xs font-medium text-slate-500">
+                    Total Transaksi
+                  </p>
+                  <p className="mt-1 sm:mt-2 truncate text-base sm:text-xl font-bold text-slate-900">
+                    {formatNumber(summary.transactionCount)}
+                  </p>
+                </div>
+                <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                  <ReceiptText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </div>
               </div>
-              <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-                <ReceiptText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              </div>
-            </div>
-            <p className="mt-1 sm:mt-2 truncate text-[10px] sm:text-xs text-slate-500">
-              Transaksi selesai
-            </p>
-          </CardContent>
-        </Card>
+              <p className="mt-1 sm:mt-2 truncate text-[10px] sm:text-xs text-slate-500">
+                Transaksi selesai
+              </p>
+            </CardContent>
+          </Card>
+        </div>
       </div>
+
+      {/* Grafik Pendapatan Interaktif */}
+      <RevenueChartCard
+        initialPoints={initialChartPoints}
+        initialTotalRevenue={initialWeekRevenue}
+        initialTotalCount={initialWeekCount}
+        todayDateStr={todayDateStr}
+        showHistoryLink={false}
+      />
 
       {/* Filter Tanggal & Tabel Harian */}
       <Card className="min-w-0 overflow-hidden">

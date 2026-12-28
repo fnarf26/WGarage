@@ -5,8 +5,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
-  ChevronLeft,
-  ChevronRight,
   Loader2,
   Pencil,
   Plus,
@@ -15,6 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { categorySchema, type CategoryInput } from "@/lib/validations";
+import { CategoryIcon } from "@/components/pos/category-icon";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/page-header";
 import { Input } from "@/components/ui/input";
@@ -22,21 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataPagination, PageSizeSelector } from "@/components/ui/data-pagination";
 import {
   Dialog,
   DialogContent,
@@ -64,22 +49,6 @@ export interface CategoryRow {
   createdAt: string;
 }
 
-const PAGE_SIZE_OPTIONS = [5, 10, 25, 50] as const;
-
-function getPageNumbers(current: number, total: number): Array<number | "ellipsis"> {
-  if (total <= 5) {
-    return Array.from({ length: total }, (_, i) => i + 1);
-  }
-  const pages: Array<number | "ellipsis"> = [1];
-  if (current > 3) pages.push("ellipsis");
-  const start = Math.max(2, current - 1);
-  const end = Math.min(total - 1, current + 1);
-  for (let p = start; p <= end; p++) pages.push(p);
-  if (current < total - 2) pages.push("ellipsis");
-  pages.push(total);
-  return pages;
-}
-
 export function CategoriesClient({
   initialCategories,
 }: {
@@ -87,7 +56,7 @@ export function CategoriesClient({
 }) {
   const [categories, setCategories] = useState<CategoryRow[]>(initialCategories);
   const [search, setSearch] = useState("");
-  const [pageSize, setPageSize] = useState<number>(10);
+  const [pageSize, setPageSize] = useState<number>(12);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<CategoryRow | null>(null);
@@ -120,10 +89,6 @@ export function CategoriesClient({
   const paginated = useMemo(
     () => filtered.slice(startIndex, startIndex + pageSize),
     [filtered, startIndex, pageSize]
-  );
-  const pageNumbers = useMemo(
-    () => getPageNumbers(safePage, totalPages),
-    [safePage, totalPages]
   );
 
   const refreshCategories = async () => {
@@ -227,7 +192,7 @@ export function CategoriesClient({
         }
       />
 
-      {/* Table Card */}
+      {/* Category Cards Container */}
       <Card className="min-w-0 overflow-hidden">
         <CardHeader className="p-4 sm:p-5 pb-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -245,32 +210,14 @@ export function CategoriesClient({
             </div>
 
             <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-500 whitespace-nowrap">
-                  Tampilkan
-                </span>
-                <Select
-                  value={String(pageSize)}
-                  onValueChange={(val) => {
-                    setPageSize(Number(val));
-                    setCurrentPage(1);
-                  }}
-                >
-                  <SelectTrigger className="h-8 w-[74px] text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PAGE_SIZE_OPTIONS.map((size) => (
-                      <SelectItem key={size} value={String(size)}>
-                        {size}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <span className="text-xs text-slate-500 whitespace-nowrap">
-                  data
-                </span>
-              </div>
+              <PageSizeSelector
+                pageSize={pageSize}
+                options={[8, 12, 24, 48]}
+                onPageSizeChange={(size) => {
+                  setPageSize(size);
+                  setCurrentPage(1);
+                }}
+              />
 
               <p className="text-xs text-slate-500">
                 Total{" "}
@@ -294,49 +241,58 @@ export function CategoriesClient({
             </div>
           ) : (
             <>
-              {/* Tampilan Mobile: List Card Responsif */}
-              <div className="divide-y divide-slate-100 sm:hidden">
+              {/* Grid Card Kategori dengan Icon (2-3 kolom kesamping di mobile, responsif) */}
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(142px,1fr))] gap-2.5 p-3 pt-1 sm:grid-cols-2 sm:gap-4 sm:p-5 sm:pt-1 lg:grid-cols-3 xl:grid-cols-4">
                 {paginated.map((cat, idx) => (
                   <div
                     key={cat.id}
-                    className="flex items-start justify-between gap-3 px-4 py-3.5"
+                    className="group relative flex min-w-0 flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-3 sm:p-4 shadow-2xs transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-orange-300/90 hover:shadow-[0_10px_24px_-10px_rgba(234,88,12,0.2)]"
                   >
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-medium text-slate-400">
-                          #{startIndex + idx + 1}
-                        </span>
-                        <p className="truncate text-sm font-semibold text-slate-900">
-                          {cat.name}
-                        </p>
-                        <Badge
-                          variant={cat.productCount > 0 ? "secondary" : "outline"}
-                          className="text-[10px] px-1.5 py-0"
-                        >
-                          {cat.productCount} produk
-                        </Badge>
+                    <div className="flex items-start gap-2 sm:gap-3">
+                      <div className="flex h-8 w-8 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-lg sm:rounded-xl border border-orange-200/70 bg-gradient-to-br from-orange-50 to-amber-50 text-orange-600 transition-transform duration-300 group-hover:scale-105">
+                        <CategoryIcon name={cat.name} className="h-4 w-4 sm:h-5 sm:w-5" />
                       </div>
-                      <p className="line-clamp-2 text-xs text-slate-500">
-                        {cat.description || (
-                          <span className="italic text-slate-400">Tanpa deskripsi</span>
-                        )}
-                      </p>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="font-mono text-[10px] sm:text-[11px] font-medium text-slate-400">
+                            #{startIndex + idx + 1}
+                          </span>
+                          <Badge
+                            variant={cat.productCount > 0 ? "secondary" : "outline"}
+                            className="shrink-0 text-[9px] sm:text-[10px] px-1.5 py-0 sm:px-2 sm:py-0.5"
+                          >
+                            {cat.productCount} produk
+                          </Badge>
+                        </div>
+                        <h3 className="mt-0.5 sm:mt-1 truncate text-xs sm:text-base font-semibold text-slate-900 group-hover:text-orange-600 transition-colors">
+                          {cat.name}
+                        </h3>
+                      </div>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-1">
+                    <p className="mt-2 sm:mt-3 line-clamp-2 min-h-[2rem] sm:min-h-[2.25rem] text-[11px] sm:text-xs leading-relaxed text-slate-500">
+                      {cat.description || (
+                        <span className="italic text-slate-400">
+                          Belum ada deskripsi kategori.
+                        </span>
+                      )}
+                    </p>
+
+                    <div className="mt-2.5 sm:mt-3.5 flex items-center justify-end gap-1 border-t border-slate-100 pt-2 sm:pt-2.5">
                       <Button
                         variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
+                        size="sm"
+                        className="h-7 px-2 text-[11px] sm:h-8 sm:px-2.5 sm:text-xs gap-1 sm:gap-1.5 text-slate-600 hover:text-orange-600 hover:bg-orange-50/70"
                         onClick={() => openEdit(cat)}
-                        title="Edit kategori"
                       >
-                        <Pencil className="h-4 w-4 text-slate-600" />
+                        <Pencil className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                        Edit
                       </Button>
                       <Button
                         variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 hover:text-red-600 hover:bg-red-50 disabled:opacity-40"
+                        size="sm"
+                        className="h-7 px-2 text-[11px] sm:h-8 sm:px-2.5 sm:text-xs gap-1 sm:gap-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 disabled:opacity-40"
                         onClick={() => setDeleting(cat)}
                         disabled={cat.productCount > 0}
                         title={
@@ -345,141 +301,21 @@ export function CategoriesClient({
                             : "Hapus kategori"
                         }
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                        Hapus
                       </Button>
                     </div>
                   </div>
                 ))}
               </div>
 
-              {/* Tampilan Tablet & Desktop: Tabel */}
-              <div className="hidden sm:block">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-12 text-center">No</TableHead>
-                      <TableHead>Nama Kategori</TableHead>
-                      <TableHead>Deskripsi</TableHead>
-                      <TableHead className="text-center">Jumlah Produk</TableHead>
-                      <TableHead className="text-right">Aksi</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {paginated.map((cat, idx) => (
-                      <TableRow key={cat.id}>
-                        <TableCell className="text-center font-mono text-xs text-slate-400">
-                          {startIndex + idx + 1}
-                        </TableCell>
-                        <TableCell className="font-semibold text-slate-900">
-                          {cat.name}
-                        </TableCell>
-                        <TableCell className="text-sm text-slate-500 max-w-md">
-                          {cat.description || (
-                            <span className="italic text-slate-400">-</span>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <Badge variant={cat.productCount > 0 ? "secondary" : "outline"}>
-                            {cat.productCount} produk
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="inline-flex items-center gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => openEdit(cat)}
-                              title="Edit kategori"
-                            >
-                              <Pencil className="h-4 w-4 text-slate-600" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => setDeleting(cat)}
-                              disabled={cat.productCount > 0}
-                              title={
-                                cat.productCount > 0
-                                  ? "Kategori masih digunakan produk"
-                                  : "Hapus kategori"
-                              }
-                              className="hover:text-red-600 hover:bg-red-50 disabled:opacity-40"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-
-              {/* Footer Pagination */}
-              <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                <p className="text-xs text-slate-500 text-center sm:text-left">
-                  Menampilkan{" "}
-                  <span className="font-semibold text-slate-800">
-                    {startIndex + 1}–{Math.min(startIndex + pageSize, filtered.length)}
-                  </span>{" "}
-                  dari{" "}
-                  <span className="font-semibold text-slate-800">
-                    {filtered.length}
-                  </span>{" "}
-                  kategori
-                </p>
-
-                <div className="flex items-center justify-center gap-1">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    disabled={safePage <= 1}
-                    aria-label="Halaman sebelumnya"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-
-                  {pageNumbers.map((item, i) =>
-                    item === "ellipsis" ? (
-                      <span
-                        key={`ellipsis-${i}`}
-                        className="px-1.5 text-xs text-slate-400 select-none"
-                      >
-                        …
-                      </span>
-                    ) : (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => setCurrentPage(item)}
-                        aria-current={item === safePage ? "page" : undefined}
-                        className={`h-8 min-w-8 rounded-md border px-2 text-xs font-semibold transition-colors cursor-pointer ${
-                          item === safePage
-                            ? "border-orange-600 bg-orange-600 text-white shadow-2xs"
-                            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                        }`}
-                      >
-                        {item}
-                      </button>
-                    )
-                  )}
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={safePage >= totalPages}
-                    aria-label="Halaman berikutnya"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
+              <DataPagination
+                currentPage={safePage}
+                pageSize={pageSize}
+                totalItems={filtered.length}
+                itemLabel="kategori"
+                onPageChange={setCurrentPage}
+              />
             </>
           )}
         </CardContent>

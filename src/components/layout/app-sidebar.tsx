@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { WGarageLogo } from "@/components/brand/wgarage-logo";
+import { ScrollToTopButton } from "@/components/layout/scroll-to-top";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -101,9 +102,24 @@ export function AppShell({ user, storeName, children }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [mobileScrollTitle, setMobileScrollTitle] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    setMobileScrollTitle(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onFloatingTitle = (e: Event) => {
+      const customEvent = e as CustomEvent<{ title: string | null }>;
+      setMobileScrollTitle(customEvent.detail?.title ?? null);
+    };
+    window.addEventListener("wgarage:floating-title", onFloatingTitle);
+    return () =>
+      window.removeEventListener("wgarage:floating-title", onFloatingTitle);
   }, []);
 
   const visibleNav = NAV_ITEMS.filter((item) => item.roles.includes(user.role));
@@ -305,21 +321,43 @@ export function AppShell({ user, storeName, children }: AppShellProps) {
         )}
       >
         {/* Mobile Top Bar */}
-        <header className="no-print sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-sm lg:hidden">
-          <div className="flex items-center gap-2.5">
+        <header className="no-print sticky top-0 z-20 flex min-h-14 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-4 py-1.5 backdrop-blur-sm lg:hidden">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setMobileOpen(true)}
               aria-label="Buka menu navigasi"
+              className="shrink-0"
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <Link href={user.role === "ADMIN" ? "/dashboard" : "/pos"}>
-              <WGarageLogo size="sm" />
-            </Link>
+            <div className="flex flex-col min-w-0">
+              <Link href={user.role === "ADMIN" ? "/dashboard" : "/pos"}>
+                <WGarageLogo size="sm" />
+              </Link>
+              <div
+                aria-hidden={!mobileScrollTitle}
+                className={cn(
+                  "grid transition-[grid-template-rows,opacity,margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  mobileScrollTitle
+                    ? "grid-rows-[1fr] opacity-100 mt-0.5"
+                    : "grid-rows-[0fr] opacity-0 mt-0"
+                )}
+              >
+                <div className="overflow-hidden pl-9">
+                  <button
+                    type="button"
+                    onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                    className="block max-w-full truncate text-left text-[11px] font-semibold text-orange-600 leading-tight cursor-pointer"
+                  >
+                    {mobileScrollTitle}
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-          <Link href="/pos">
+          <Link href="/pos" className="shrink-0">
             <Button size="sm" className="h-8 gap-1.5">
               <ShoppingCart className="h-3.5 w-3.5" />
               Kasir
@@ -330,6 +368,7 @@ export function AppShell({ user, storeName, children }: AppShellProps) {
         <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto min-w-0">
           {children}
         </main>
+        <ScrollToTopButton />
       </div>
     </div>
   );

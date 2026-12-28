@@ -28,6 +28,7 @@ interface RevenueChartCardProps {
   initialTotalRevenue: number;
   initialTotalCount: number;
   todayDateStr: string;
+  showHistoryLink?: boolean;
 }
 
 export function RevenueChartCard({
@@ -35,6 +36,7 @@ export function RevenueChartCard({
   initialTotalRevenue,
   initialTotalCount,
   todayDateStr,
+  showHistoryLink = true,
 }: RevenueChartCardProps) {
   const [range, setRange] = useState<RangeType>("week");
   const [startDate, setStartDate] = useState(todayDateStr);
@@ -208,12 +210,14 @@ export function RevenueChartCard({
                 </div>
               )}
 
-              <Link href="/revenue" className="ml-auto sm:ml-0">
-                <Button variant="ghost" size="sm" className="h-8 px-2.5 text-xs gap-1 text-slate-600 hover:text-orange-600">
-                  Riwayat Pendapatan
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
-              </Link>
+              {showHistoryLink && (
+                <Link href="/revenue" className="ml-auto sm:ml-0">
+                  <Button variant="ghost" size="sm" className="h-8 px-2.5 text-xs gap-1 text-slate-600 hover:text-orange-600">
+                    Riwayat Pendapatan
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         </CardHeader>

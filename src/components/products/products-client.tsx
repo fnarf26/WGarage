@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { productFormSchema, type ProductFormInput } from "@/lib/validations";
+import { CategoryFilterCards } from "@/components/pos/category-filter-cards";
 import { formatRupiah } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/page-header";
@@ -135,6 +136,24 @@ export function ProductsClient({
   const watchedImage = watch("imageUrl");
   const watchedCost = Number(watch("costPrice") || 0);
   const watchedSell = Number(watch("sellPrice") || 0);
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of products) {
+      counts.set(p.categoryId, (counts.get(p.categoryId) ?? 0) + 1);
+    }
+    return counts;
+  }, [products]);
+
+  const categoryOptions = useMemo(
+    () =>
+      categories.map((cat) => ({
+        id: cat.id,
+        name: cat.name,
+        count: categoryCounts.get(cat.id) ?? 0,
+      })),
+    [categories, categoryCounts]
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -305,7 +324,7 @@ export function ProductsClient({
 
       {/* Filters & Table */}
       <Card className="min-w-0 overflow-hidden">
-        <CardHeader className="p-4 sm:p-5 pb-4">
+        <CardHeader className="p-4 sm:p-5 pb-4 space-y-3.5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center flex-1 min-w-0">
               <div className="relative flex-1 sm:max-w-xs">
@@ -321,45 +340,23 @@ export function ProductsClient({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-                <Select
-                  value={categoryFilter}
-                  onValueChange={(v) => {
-                    setCategoryFilter(v);
-                    setCurrentPage(1);
-                  }}
-                >
-                  <SelectTrigger className="w-full sm:w-[175px]">
-                    <SelectValue placeholder="Semua Kategori" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ALL">Semua Kategori</SelectItem>
-                    {categories.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                <Select
-                  value={stockFilter}
-                  onValueChange={(v) => {
-                    setStockFilter(v);
-                    setCurrentPage(1);
-                  }}
-                >
-                  <SelectTrigger className="w-full sm:w-[155px]">
-                    <SelectValue placeholder="Status Stok" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ALL">Semua Status</SelectItem>
-                    <SelectItem value="LOW">Stok Menipis</SelectItem>
-                    <SelectItem value="OUT">Stok Habis</SelectItem>
-                    <SelectItem value="INACTIVE">Nonaktif</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              <Select
+                value={stockFilter}
+                onValueChange={(v) => {
+                  setStockFilter(v);
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="w-full sm:w-[165px]">
+                  <SelectValue placeholder="Status Stok" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">Semua Status</SelectItem>
+                  <SelectItem value="LOW">Stok Menipis</SelectItem>
+                  <SelectItem value="OUT">Stok Habis</SelectItem>
+                  <SelectItem value="INACTIVE">Nonaktif</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3">
@@ -375,6 +372,19 @@ export function ProductsClient({
                 produk
               </p>
             </div>
+          </div>
+
+          {/* Filter Kategori Berbentuk Card dengan Icon & Animasi */}
+          <div className="border-t border-slate-100 pt-3">
+            <CategoryFilterCards
+              categories={categoryOptions}
+              selectedValue={categoryFilter}
+              totalCount={products.length}
+              onSelect={(val) => {
+                setCategoryFilter(val);
+                setCurrentPage(1);
+              }}
+            />
           </div>
         </CardHeader>
 

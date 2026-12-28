@@ -16,6 +16,7 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react";
+import { CategoryFilterCards } from "@/components/pos/category-filter-cards";
 import {
   stockAdjustmentFormSchema,
   type StockAdjustmentFormInput,
@@ -101,6 +102,7 @@ export function StockClient({
   const [products, setProducts] = useState<StockProductRow[]>(initialProducts);
   const [movements, setMovements] = useState<StockMovementRow[]>(initialMovements);
   const [productSearch, setProductSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [stockFilter, setStockFilter] = useState("ALL");
   const [prodPageSize, setProdPageSize] = useState<number>(10);
   const [prodPage, setProdPage] = useState<number>(1);
@@ -152,9 +154,21 @@ export function StockClient({
     [products]
   );
 
+  const categoryOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of products) {
+      const catName = p.category.name;
+      counts.set(catName, (counts.get(catName) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ id: name, name, count }))
+      .sort((a, b) => a.name.localeCompare(b.name, "id"));
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
     const q = productSearch.trim().toLowerCase();
     return products.filter((p) => {
+      if (categoryFilter !== "ALL" && p.category.name !== categoryFilter) return false;
       if (stockFilter === "LOW" && !(p.stock > 0 && p.stock <= p.minStock)) return false;
       if (stockFilter === "OUT" && p.stock !== 0) return false;
       if (stockFilter === "CRITICAL" && p.stock > p.minStock) return false;
@@ -166,7 +180,7 @@ export function StockClient({
         p.category.name.toLowerCase().includes(q)
       );
     });
-  }, [products, productSearch, stockFilter]);
+  }, [products, productSearch, categoryFilter, stockFilter]);
 
   const filteredMovements = useMemo(() => {
     const q = movementSearch.trim().toLowerCase();
@@ -345,7 +359,7 @@ export function StockClient({
         {/* Tab 1: Current Stock */}
         <TabsContent value="inventory">
           <Card className="min-w-0 overflow-hidden">
-            <CardHeader className="p-4 sm:p-5 pb-4">
+            <CardHeader className="p-4 sm:p-5 pb-4 space-y-3.5">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center flex-1">
                   <div className="relative flex-1 sm:max-w-xs">
@@ -396,6 +410,21 @@ export function StockClient({
                   </p>
                 </div>
               </div>
+
+              {/* Filter Kategori Berbentuk Card dengan Icon & Animasi */}
+              {categoryOptions.length > 0 && (
+                <div className="border-t border-slate-100 pt-3">
+                  <CategoryFilterCards
+                    categories={categoryOptions}
+                    selectedValue={categoryFilter}
+                    totalCount={products.length}
+                    onSelect={(val) => {
+                      setCategoryFilter(val);
+                      setProdPage(1);
+                    }}
+                  />
+                </div>
+              )}
             </CardHeader>
             <CardContent className="p-0">
               {filteredProducts.length === 0 ? (

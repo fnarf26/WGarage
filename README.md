@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./public/logo-wgarage.png" alt="WGarage Logo" width="110" />
+  <img src="./public/logo-wgarage-readme.png" alt="WGarage Logo" width="200" />
   <h1>WGarage</h1>
   <p><strong>Sistem Manajemen Stok &amp; Kasir (POS) Toko Onderdil, Perlengkapan Motor &amp; Bengkel</strong></p>
 
